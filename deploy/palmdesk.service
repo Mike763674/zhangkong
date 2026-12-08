@@ -1,0 +1,40 @@
+[Unit]
+Description=palmdesk signaling server and TURN relay
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+DynamicUser=yes
+StateDirectory=palmdesk
+# PUBLIC_IP, the address this server is reached at, is kept in this file
+# (install-server.sh writes it), not in the unit.
+EnvironmentFile=/etc/palmdesk.env
+# The Go runtime collects garbage harder as its memory nears this, well
+# before MemoryMax below would have the kernel end the process. The server
+# takes the same limit by itself when GOMEMLIMIT is not set (memoryLimit in
+# cmd/server/main.go): change the two together. For another limit on one
+# server, put GOMEMLIMIT=... in /etc/palmdesk.env: it goes before this one,
+# and install-server.sh, which writes over this unit, changes only the
+# PUBLIC_IP line there.
+Environment=GOMEMLIMIT=192MiB
+ExecStart=/opt/palmdesk/palmdesk-server -listen :3478 -public-ip ${PUBLIC_IP} -data /var/lib/palmdesk
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+LockPersonality=true
+MemoryDenyWriteExecute=true
+LimitNOFILE=8192
+MemoryMax=256M
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target

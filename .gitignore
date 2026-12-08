@@ -1,0 +1,23 @@
+build/
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/core/build/
+android/api/build/
+android/local.properties
+android/keystore/
+*.h264
+
+# This PC's own values (phone ids) for the test scripts.
+tools/testing/local.ps1
+
+# Keys, keystores and a test phone's identity never belong in the repository, wherever they lie.
+*.jks
+*.keystore
+*.key
+*.pem
+phonetest.json
+
+# Left by the tool that made this folder.
+.palmdesk-export
